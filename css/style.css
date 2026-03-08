@@ -1,0 +1,328 @@
+@font-face {
+    font-family: "pixelFont";
+    src: url("../fonts/pixelFont.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+}
+
+body {
+    margin: 0;
+    padding: 0
+}
+
+.game {
+    position: relative;
+    width: 400px;
+    height: 800px;
+    background-color: #aed9ff;
+    margin: auto;
+    overflow: hidden;
+    user-select: none;
+    font-family: "pixelFont", sans-serif;
+}
+
+.background {
+    background-image: url("../sprites/background/clouds1.png");
+    background-size: cover;
+    background-position-x: center;
+    image-rendering: pixelated;
+    background-repeat: repeat-y;
+    position: absolute;
+    width: 450px;
+    height: 2400px;
+}
+
+.game__ui {
+    position: relative;
+    z-index: 1000;
+    top: -240px;
+    transition: 0.5s ease;
+}
+
+.header {
+    background-image: url("../sprites/ui/header.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+    width: 288px;
+    height: 48px;
+    left: calc(50% - 144px);
+    transition: top 0.5s ease;
+    z-index: 1000;
+}
+
+.menu {
+    background-image: url("../sprites/ui/menu.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+    width: 236px;
+    height: 184px;
+    left: calc(50% - 120px);
+    top: 40px;
+    clip-path: inset(0 0 0 0);
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    transition: 0.3s ease-out;
+    gap: 10px;
+    z-index: 800;
+}
+
+.menu__button {
+    font-size: 28px;
+    text-transform: uppercase;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.menu__button:hover {
+    -webkit-text-stroke: 6px white;
+    paint-order: stroke fill;
+}
+
+.menu :first-child {
+    margin-top: 24px;
+}
+
+.game-over {
+    background-image: url("../sprites/ui/gameOver.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+    width: 236px;
+    height: 144px;
+    left: calc(50% - 120px);
+    top: -120px;
+    clip-path: inset(100% 0 0 0);
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    transition: 0.2s ease-out;
+    z-index: 800;
+    gap: 10px;
+}
+
+.game-over__button {
+    font-size: 28px;
+    text-transform: uppercase;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.game-over__button:hover {
+    -webkit-text-stroke: 6px white;
+    paint-order: stroke fill;
+}
+
+.game-over :first-child {
+    margin-top: 24px;
+}
+
+.skin {
+    background-image: url("../sprites/ui/menu.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+    width: 236px;
+    height: 184px;
+    left: calc(50% - 120px);
+    top: -160px;
+    clip-path: inset(100% 0 0 0);
+    transition: 0.3s ease-out;
+}
+
+.arrow {
+    background-image: url("../sprites/ui/arrow_spriteSheet.png");
+    background-size: cover;
+    image-rendering: pixelated;
+    position: absolute;
+    width: calc(6px * 4);
+    height: calc(7px * 4);
+}
+
+.arrow:hover {
+    background-position-x: calc(-6px * 4);
+}
+
+.arrow--left {
+    left: calc(10px * 4);
+    top: calc(10px * 4);
+}
+
+.arrow--right {
+    right: calc(10px * 4);
+    top: calc(10px * 4);
+    transform: scaleX(-1);
+}
+
+.skin__sprite {
+    background-size: cover;
+    image-rendering: pixelated;
+    position: absolute;
+    top: calc(4px * 4);
+    left: calc(50% - calc((19px * 4)/2));
+    width: calc(19px * 4);
+    height: calc(18px * 4);
+    animation: cat-sit 0.9s steps(7) infinite;
+}
+
+@keyframes cat-sit {
+    from {
+        background-position-x: calc(-77px * 4);
+    }
+    to {
+        background-position-x: calc(-245px * 4);
+    }
+}
+
+.apply__button {
+    position: absolute;
+    top: calc(25px * 4);
+    width: 100%;
+    text-align: center;
+    font-size: 28px;
+    text-transform: uppercase;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.apply__button:hover {
+    -webkit-text-stroke: 6px white;
+    paint-order: stroke fill;
+}
+
+.pause__button {
+    position: absolute;
+    background-image: url("../sprites/ui/pauseButtonSpriteSheet.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    width: 56px;
+    height: 56px;
+    right: -56px;
+    top: 10px;
+    z-index: 800;
+    transition: right 0.3s ease-out;
+}
+
+.pause__button--play {
+    background-position-x: -56px;
+}
+
+.pause__button:active {
+    background-position-x: -112px;
+}
+
+.pause__button--play:active {
+    background-position-x: -168px;
+}
+
+.pause__background {
+    text-align: center;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.32);
+    visibility: hidden;
+    z-index: 700;
+}
+
+.pause__background:after {
+    content: "pause";
+    color: white;
+    text-align: center;
+    display: inline-block;
+    line-height: 800px;
+    width: 100%;
+    height: 100%;
+}
+
+.player {
+    position: relative;
+    width: 57px;
+    height: 54px;
+    left: 185px;
+    top: 800px;
+    z-index: 100;
+    overflow: visible;
+}
+
+.player__sprite {
+    position: absolute;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position-x: -3px;
+    image-rendering: pixelated;
+    left: -12px;
+    width: 69px;
+    height: 54px;
+}
+
+.sprite--orange-cat {
+    background-image: url("../sprites/cats/orange-cat_spriteSheet.png");
+}
+
+.sprite--gray-cat {
+    background-image: url("../sprites/cats/gray-cat_spriteSheet.png");
+}
+
+.sprite--white-cat {
+    background-image: url("../sprites/cats/white-cat_spriteSheet.png");
+}
+
+.sprite--black-cat {
+    background-image: url("../sprites/cats/black-cat_spriteSheet.png");
+}
+
+.player__sprite--levitate {
+    background-position-x: calc(-25px*3);
+}
+
+.player__sprite--fall {
+    background-position-x: calc(-49px*3);
+}
+
+.player__sprite--rotate {
+    transform: scaleX(-1);
+}
+
+.player__sprite--gray-cat {
+    background-image: url("../sprites/cats/orange-cat_spriteSheet.png");
+}
+
+.platform {
+    height: 27px;
+    width: 66px;
+    background-image: url("../sprites/platforms/common.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+}
+
+.crashed {
+    background-image: url("../sprites/platforms/crashedSpriteSheet.png");
+    background-size: cover;
+    image-rendering: pixelated;
+    width: 66px;
+    height: 27px;
+    background-position-y: 0;
+}
+
+@keyframes crash {
+    from {
+        background-position-x: 0;
+    }
+    to {
+        background-position-x: -330px;
+    }
+}
+
+.crashed-animation {
+    animation: crash 0.4s steps(5) forwards;
+}

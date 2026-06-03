@@ -52,150 +52,6 @@ body {
     z-index: 1000;
 }
 
-.menu {
-    background-image: url("../sprites/ui/menu.png");
-    background-size: cover;
-    background-repeat: no-repeat;
-    image-rendering: pixelated;
-    position: absolute;
-    width: 236px;
-    height: 184px;
-    left: calc(50% - 120px);
-    top: 40px;
-    clip-path: inset(0 0 0 0);
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    transition: 0.3s ease-out;
-    gap: 10px;
-    z-index: 800;
-}
-
-.menu__button {
-    font-size: 28px;
-    text-transform: uppercase;
-    cursor: pointer;
-    line-height: 1;
-}
-
-.menu__button:hover {
-    -webkit-text-stroke: 6px white;
-    paint-order: stroke fill;
-}
-
-.menu :first-child {
-    margin-top: 24px;
-}
-
-.game-over {
-    background-image: url("../sprites/ui/gameOver.png");
-    background-size: cover;
-    background-repeat: no-repeat;
-    image-rendering: pixelated;
-    position: absolute;
-    width: 236px;
-    height: 144px;
-    left: calc(50% - 120px);
-    top: -120px;
-    clip-path: inset(100% 0 0 0);
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    transition: 0.2s ease-out;
-    z-index: 800;
-    gap: 10px;
-}
-
-.game-over__button {
-    font-size: 28px;
-    text-transform: uppercase;
-    cursor: pointer;
-    line-height: 1;
-}
-
-.game-over__button:hover {
-    -webkit-text-stroke: 6px white;
-    paint-order: stroke fill;
-}
-
-.game-over :first-child {
-    margin-top: 24px;
-}
-
-.skin {
-    background-image: url("../sprites/ui/menu.png");
-    background-size: cover;
-    background-repeat: no-repeat;
-    image-rendering: pixelated;
-    position: absolute;
-    width: 236px;
-    height: 184px;
-    left: calc(50% - 120px);
-    top: -160px;
-    clip-path: inset(100% 0 0 0);
-    transition: 0.3s ease-out;
-}
-
-.arrow {
-    background-image: url("../sprites/ui/arrow_spriteSheet.png");
-    background-size: cover;
-    image-rendering: pixelated;
-    position: absolute;
-    width: calc(6px * 4);
-    height: calc(7px * 4);
-}
-
-.arrow:hover {
-    background-position-x: calc(-6px * 4);
-}
-
-.arrow--left {
-    left: calc(10px * 4);
-    top: calc(10px * 4);
-}
-
-.arrow--right {
-    right: calc(10px * 4);
-    top: calc(10px * 4);
-    transform: scaleX(-1);
-}
-
-.skin__sprite {
-    background-size: cover;
-    image-rendering: pixelated;
-    position: absolute;
-    top: calc(4px * 4);
-    left: calc(50% - calc((19px * 4)/2));
-    width: calc(19px * 4);
-    height: calc(18px * 4);
-    animation: cat-sit 0.9s steps(7) infinite;
-}
-
-@keyframes cat-sit {
-    from {
-        background-position-x: calc(-77px * 4);
-    }
-    to {
-        background-position-x: calc(-245px * 4);
-    }
-}
-
-.apply__button {
-    position: absolute;
-    top: calc(25px * 4);
-    width: 100%;
-    text-align: center;
-    font-size: 28px;
-    text-transform: uppercase;
-    cursor: pointer;
-    line-height: 1;
-}
-
-.apply__button:hover {
-    -webkit-text-stroke: 6px white;
-    paint-order: stroke fill;
-}
-
 .pause__button {
     position: absolute;
     background-image: url("../sprites/ui/pauseButtonSpriteSheet.png");
@@ -241,6 +97,17 @@ body {
     width: 100%;
     height: 100%;
 }
+
+.score__label {
+    position: absolute;
+    left: -150px;
+    z-index: 800;
+    color: white;
+    -webkit-text-stroke: 4px black;
+    paint-order: stroke fill;
+    transition: left 0.3s ease-out;
+}
+
 
 .player {
     position: relative;
@@ -325,4 +192,194 @@ body {
 
 .crashed-animation {
     animation: crash 0.4s steps(5) forwards;
+}
+
+.menu {
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+    width: 236px;
+    left: calc(50% - 120px);
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    transition: 0.3s ease-out;
+    gap: 10px;
+    z-index: 800;
+}
+
+.menu--main {
+    background-image: url("../sprites/ui/menu.png");
+    height: 184px;
+    top: 40px;
+    clip-path: inset(0 0 0 0);
+}
+
+.menu--stats {
+    background-image: url("../sprites/ui/leaderboard.png");
+    top: -236px;
+    height: 260px;
+    clip-path: inset(100% 0 0 0);
+}
+
+.leaderboard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-left: 8px;
+}
+
+.leaderboard::before {
+    content: "leaders";
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 24px;
+}
+
+.stats__row {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    width: 175px;
+}
+
+.stats__row-name-container {
+    max-width: 80px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.stats__row-name {
+    display: inline-block;
+}
+
+.text-scroll {
+    animation: scroll-name 8s steps(25) infinite;
+}
+
+@keyframes scroll-name {
+    0%, 10% {
+        transform: translateX(0);
+    }
+
+    45%, 55% {
+        transform: translateX(calc(-100% + 80px));
+    }
+
+    90%, 100% {
+        transform: translateX(0);
+    }
+}
+
+.stats__row-dots {
+    flex: 1;
+    height: 3px;
+    margin-top: 10px;
+    background: 
+    repeating-linear-gradient(
+        to right,
+        black 0 3px,
+        transparent 3px 6px
+    );
+}
+
+.menu--skin {
+    background-image: url("../sprites/ui/menu.png");
+    height: 184px;
+    top: -160px;
+    clip-path: inset(100% 0 0 0);
+}
+
+.arrow {
+    background-image: url("../sprites/ui/arrow_spriteSheet.png");
+    background-size: cover;
+    image-rendering: pixelated;
+    width: calc(6px * 4);
+    height: calc(7px * 4);
+}
+
+.arrow:hover {
+    background-position-x: calc(-6px * 4);
+}
+
+.arrow--right {
+    transform: scaleX(-1);
+    margin-left: 10px;
+}
+
+.skin__container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+}
+
+.skin__sprite {
+    background-size: cover;
+    image-rendering: pixelated;
+    width: calc(19px * 4);
+    height: calc(18px * 4);
+    animation: cat-sit 0.9s steps(7) infinite;
+}
+
+@keyframes cat-sit {
+    from {
+        background-position-x: calc(-77px * 4);
+    }
+    to {
+        background-position-x: calc(-245px * 4);
+    }
+}
+
+.menu--game-over {
+    background-image: url("../sprites/ui/menu.png");
+    height: 184px;
+    top: -160px;
+    clip-path: inset(100% 0 0 0);
+}
+
+.menu--save-score {
+    background-image: url("../sprites/ui/menu.png");
+    height: 184px;
+    top: -160px;
+    clip-path: inset(100% 0 0 0);
+}
+
+.save-score__input-name {
+    background: rgba(0, 0, 0, 0.082);
+    color: black;
+    font-size: 20px;
+    outline: none;
+    border: none;
+    border-bottom: 2px solid black;
+    width: 60%;
+    font-family: "pixelFont", sans-serif;
+    text-align: center;
+}
+
+.save-score__input-alert {
+    color: rgb(141, 39, 39);
+    text-align: center;
+    font-size: 12px;
+    margin: 0;
+    max-width: 180px;
+    visibility: hidden;
+}
+
+
+.menu > :first-child {
+    margin-top: 24px;
+}
+
+.menu__button {
+    font-size: 28px;
+    text-transform: uppercase;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.menu__button:hover {
+    -webkit-text-stroke: 6px white;
+    paint-order: stroke fill;
 }

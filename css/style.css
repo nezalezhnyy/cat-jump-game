@@ -5,6 +5,60 @@
     font-style: normal;
 }
 
+@keyframes crash {
+    from {
+        background-position-x: 0;
+    }
+    to {
+        background-position-x: -330px;
+    }
+}
+
+@keyframes cat-sit {
+    from {
+        background-position-x: calc(-77px * 4);
+    }
+    to {
+        background-position-x: calc(-245px * 4);
+    }
+}
+
+@keyframes monster1-idle {
+    0% {
+        background-position-x: 0;
+    }
+    50% {
+        background-position-x: calc(-301px * 3);
+    }
+    100% {
+        background-position-x: 0;
+    }
+}
+
+
+@keyframes scroll-name {
+    0%, 10% {
+        transform: translateX(0);
+    }
+
+    45%, 55% {
+        transform: translateX(calc(-100% + 80px));
+    }
+
+    90%, 100% {
+        transform: translateX(0);
+    }
+}
+
+@keyframes angel-animation {
+    0% { transform: translate(0px, 0px) }
+    20% { transform: translate(20px, -20px) }
+    40% { transform: translate(-20px, -40px) }
+    60% { transform: translate(20px, -60px) }
+    80% { transform: translate(-20px, -80px); opacity: 1; }
+    100% { transform: translate(20px, -100px); opacity: 0; }
+}
+
 body {
     margin: 0;
     padding: 0
@@ -108,92 +162,6 @@ body {
     transition: left 0.3s ease-out;
 }
 
-
-.player {
-    position: relative;
-    width: 57px;
-    height: 54px;
-    left: 185px;
-    top: 800px;
-    z-index: 100;
-    overflow: visible;
-}
-
-.player__sprite {
-    position: absolute;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position-x: -3px;
-    image-rendering: pixelated;
-    left: -12px;
-    width: 69px;
-    height: 54px;
-}
-
-.sprite--orange-cat {
-    background-image: url("../sprites/cats/orange-cat_spriteSheet.png");
-}
-
-.sprite--gray-cat {
-    background-image: url("../sprites/cats/gray-cat_spriteSheet.png");
-}
-
-.sprite--white-cat {
-    background-image: url("../sprites/cats/white-cat_spriteSheet.png");
-}
-
-.sprite--black-cat {
-    background-image: url("../sprites/cats/black-cat_spriteSheet.png");
-}
-
-.player__sprite--levitate {
-    background-position-x: calc(-25px*3);
-}
-
-.player__sprite--fall {
-    background-position-x: calc(-49px*3);
-}
-
-.player__sprite--rotate {
-    transform: scaleX(-1);
-}
-
-.player__sprite--gray-cat {
-    background-image: url("../sprites/cats/orange-cat_spriteSheet.png");
-}
-
-.platform {
-    height: 27px;
-    width: 66px;
-    background-image: url("../sprites/platforms/common.png");
-    background-size: cover;
-    background-repeat: no-repeat;
-    image-rendering: pixelated;
-    position: absolute;
-}
-
-.crashed {
-    background-image: url("../sprites/platforms/crashedSpriteSheet.png");
-    background-size: cover;
-    image-rendering: pixelated;
-    width: 66px;
-    height: 27px;
-    background-position-y: 0;
-}
-
-@keyframes crash {
-    from {
-        background-position-x: 0;
-    }
-    to {
-        background-position-x: -330px;
-    }
-}
-
-.crashed-animation {
-    animation: crash 0.4s steps(5) forwards;
-}
-
 .menu {
     background-size: cover;
     background-repeat: no-repeat;
@@ -258,20 +226,6 @@ body {
     animation: scroll-name 8s steps(25) infinite;
 }
 
-@keyframes scroll-name {
-    0%, 10% {
-        transform: translateX(0);
-    }
-
-    45%, 55% {
-        transform: translateX(calc(-100% + 80px));
-    }
-
-    90%, 100% {
-        transform: translateX(0);
-    }
-}
-
 .stats__row-dots {
     flex: 1;
     height: 3px;
@@ -321,15 +275,6 @@ body {
     width: calc(19px * 4);
     height: calc(18px * 4);
     animation: cat-sit 0.9s steps(7) infinite;
-}
-
-@keyframes cat-sit {
-    from {
-        background-position-x: calc(-77px * 4);
-    }
-    to {
-        background-position-x: calc(-245px * 4);
-    }
 }
 
 .menu--game-over {
@@ -382,4 +327,110 @@ body {
 .menu__button:hover {
     -webkit-text-stroke: 6px white;
     paint-order: stroke fill;
+}
+
+.player {
+    position: relative;
+    width: 57px;
+    height: 54px;
+    left: 185px;
+    top: 800px;
+    z-index: 100;
+    overflow: visible;
+}
+
+.player__sprite {
+    position: absolute;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position-x: -3px;
+    image-rendering: pixelated;
+    left: -12px;
+    width: 69px;
+    height: 54px;
+}
+
+.sprite--orange-cat {
+    background-image: url("../sprites/cats/orange-cat_spriteSheet.png");
+}
+
+.sprite--gray-cat {
+    background-image: url("../sprites/cats/gray-cat_spriteSheet.png");
+}
+
+.sprite--white-cat {
+    background-image: url("../sprites/cats/white-cat_spriteSheet.png");
+}
+
+.sprite--black-cat {
+    background-image: url("../sprites/cats/black-cat_spriteSheet.png");
+}
+
+.player__sprite--levitate {
+    background-position-x: calc(-25px*3);
+}
+
+.player__sprite--fall {
+    background-position-x: calc(-49px*3);
+}
+
+.player__sprite--rotate {
+    transform: scaleX(-1);
+}
+
+.angel {
+    position: absolute;
+    background-image: url(../sprites/cats/cat-angel.png);
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    width: calc(19px * 3);
+    height: calc(23px * 3);
+    animation: angel-animation 1s forwards;
+}
+
+.default-platform {
+    height: 27px;
+    width: 66px;
+    background-image: url("../sprites/platforms/common.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+}
+
+.moving-platform {
+    height: 27px;
+    width: 66px;
+    background-image: url("../sprites/platforms/common.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+}
+
+.crashed-platform {
+    height: 27px;
+    width: 66px;
+    background-image: url("../sprites/platforms/crashedSpriteSheet.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+    background-position-y: 0;
+}
+
+.monster1 {
+    width: calc(42px * 3);
+    height: calc(48px * 3);
+    background-image: url(../sprites/monsters/monster1.png);
+    background-size: cover;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    position: absolute;
+    animation: monster1-idle 0.8s steps(7) infinite;
+}
+
+.crashed-animation {
+    animation: crash 0.4s steps(5) forwards;
 }

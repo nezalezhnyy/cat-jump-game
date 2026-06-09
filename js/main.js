@@ -1,17 +1,16 @@
 import { db } from "./firebase.js";
 import { ref, query, orderByChild, limitToLast, equalTo, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { gameConfig } from './config.js';
-import { playerState, gameState, platformPool, platformCoords } from "./state.js";
+import { playerState, gameState, objectPool, objectProperties } from "./state.js";
 import { createDOM } from "./createDOM.js";
 import { eventsListener } from "./events.js";
 
 function gameLoop() {
+    gameState.animationID = requestAnimationFrame(gameLoop);
+
     updatePlatforms();
 
-    if (gameState.menu === true || gameState.gameOver === true) {
-        gameState.animationID = requestAnimationFrame(gameLoop);
-        return;
-    }
+    if (gameState.menu === true || gameState.over === true) return
 
     if (playerState.isJumping) jumpAnimation();
     else applyGravity();
@@ -19,22 +18,19 @@ function gameLoop() {
     Movement();
 
     // show DOM.uiContainer
-    if (isPlayerDead()) {
-        gameState.over = true;
-        DOM.uiContainer.style.top = '240px';
-        DOM.pauseBtn.style.right = '-56px'
+    if (playerState.positionY > gameConfig.containerHeight && !playerState.isJumping) {
+        playerDead('fall');
     }
-
-    gameState.animationID = requestAnimationFrame(gameLoop)
 }
 
-function isPlayerDead() {
-    return playerState.positionY > gameConfig.containerHeight && !playerState.isJumping;
-}
+function applyGravity() {
+    if (playerState.velocityY < gameConfig.maxVelocityY) playerState.velocityY += gameConfig.gravity;
+    if (playerState.velocityY > 1 || playerState.velocityY < -1) {
+        DOM.playerSprite.classList.remove('player__sprite--levitate')
+    }
+    playerState.positionY += playerState.velocityY;
 
-function moveBackground() {
-    gameState.backgroundPosition += playerState.velocityY/3;
-    DOM.background.style.backgroundPositionY = `${gameState.backgroundPosition}px`
+    DOM.player.style.top = `${playerState.positionY}px`
 }
 
 function Movement() {
@@ -84,40 +80,71 @@ function jumpAnimation() {
     DOM.player.style.top = `${playerState.positionY}px`
 }
 
-function updatePlatforms() {
-    for (let i = 0; i < platformPool.length; i++) {
-        if (platformPool[i].offsetTop > 800) resetPlatform(i);
-        if (platformPool[i].classList.length === 0) setPlatformType(i);
-        if (gameState.isPlatformScroll) scrollPlatformDown(i);
-        if (platformPool[i].classList.contains("moveable")) updateMovingPlatform(i);
-        if (!playerState.isJumping) checkPlatformCollision(i)
+function playerDead(type) {
+    if (type === 'fall') {
+        gameState.over = true;
+        DOM.uiContainer.style.top = '240px';
+        DOM.pauseBtn.style.right = '-56px';
+    }
+    else {
+        gameState.over = true;
+        gameState.isPlatformScroll = false;
+        DOM.player.style.visibility = 'hidden';
+        
+        const angel = createElement('div', 'angel', DOM.gameContainer);
+        angel.style.left = `${playerState.positionX}px`;
+        angel.style.top = `${playerState.positionY}px`;
+
+        setTimeout(() => {
+            DOM.uiContainer.style.top = '240px';
+            DOM.pauseBtn.style.right = '-56px';
+        }, 1000)
     }
 }
 
-function checkPlatformCollision(i) {
-    if (platformCoords[i].y <= gameConfig.containerHeight/2) return false;
+function updatePlatforms() {
+    for (let i = 0; i < objectPool.length; i++) {
+        if (objectPool[i].offsetTop > 800) resetObject(i);
+        if (objectPool[i].classList.length === 0) setObjectProperties(i);
+        if (gameState.isPlatformScroll) scrollObjectDown(i);
+        if (objectPool[i].classList.contains("moving-platform")) updateMovingPlatform(i);
+        if (!gameState.over) checkObjectCollision(i);
+    }
+}
+
+function checkObjectCollision(i) {
+    if (objectProperties[i].positionY <= gameConfig.containerHeight/2) return false;
+
+    if (objectProperties[i].type === 'monster1') {
+        if (isColliding(playerState, objectProperties[i])) {
+            playerDead('dead');
+        }
+        return false
+    }
+
+    if (playerState.isJumping) {
+        return false
+    }
 
     const playerBeneathPositionY = playerState.positionY + playerState.height;
 
-    if (platformCoords[i].y - 2.5 >= playerBeneathPositionY ||
-        platformCoords[i].y + 2.9 <= playerBeneathPositionY
+    if (objectProperties[i].positionY - 2.5 >= playerBeneathPositionY ||
+        objectProperties[i].positionY + 2.9 <= playerBeneathPositionY
     ) return false;
 
-    const platformLimitLeft = platformCoords[i].x - playerState.width + 5;
-    const platformLimitRight = platformCoords[i].x + gameConfig.platformWidth - 5;
+    const platformLimitLeft = objectProperties[i].positionX - playerState.width;
+    const platformLimitRight = objectProperties[i].positionX + gameConfig.platformWidth;
 
     if (platformLimitLeft >= playerState.positionX ||
         platformLimitRight <= playerState.positionX
     ) return false;
 
-    if (platformCoords[i].crashed === true) {
-        platformCoords[i].crashed = false;
-        platformPool[i].classList.add('crashed-animation')
+    if (objectProperties[i].type === 'crashed-platform') {
+        objectProperties[i].type = '';
+        objectPool[i].classList.add('crashed-animation')
         return false
     }
-    else if (platformCoords[i].crashed === false) {
-        return false
-    }
+    else if (objectProperties[i].type === '') return false;
 
     DOM.playerSprite.classList.remove('player__sprite--levitate')
     DOM.playerSprite.classList.toggle('player__sprite--fall');
@@ -125,81 +152,154 @@ function checkPlatformCollision(i) {
     playerState.velocityY = 5.2
 }
 
-function applyGravity() {
-    if (playerState.velocityY < gameConfig.maxVelocityY) playerState.velocityY += gameConfig.gravity;
-    if (playerState.velocityY > 1 || playerState.velocityY < -1) {
-        DOM.playerSprite.classList.remove('player__sprite--levitate')
-    }
-    playerState.positionY += playerState.velocityY;
-
-    DOM.player.style.top = `${playerState.positionY}px`
+function isColliding(a, b) {
+    return (
+        a.positionX < b.positionX + b.width &&
+        a.positionX + a.width > b.positionX &&
+        a.positionY < b.positionY + b.height &&
+        a.positionY + a.height > b.positionY
+    );
 }
 
-function scrollPlatformDown(i) {
-    platformCoords[i].y += playerState.velocityY;
-    platformPool[i].style.top = `${platformCoords[i].y}px`
+function setObjectProperties(i) {
+    let objType = getRandomObject();
+
+    let objPosition = getPositionObject(objType, i);
+
+    if (!objPosition) {
+        objType = gameConfig.objectTypeList[0];
+
+        objPosition = getPositionObject(objType, i);
+    }
+
+    if (objType.name === 'moving-platform') {
+        objectProperties[i].velocity = 1;
+    }
+
+    objectProperties[i].positionX = objPosition.X;
+    objectProperties[i].positionY = objPosition.Y;
+
+    objectProperties[i].type = objType.name;
+    objectProperties[i].canProgress = objType.canProgress;
+    objectProperties[i].width = objType.width;
+    objectProperties[i].height = objType.height;
+
+    objectPool[i].classList = objType.name;
+    objectPool[i].style.left = `${objPosition.X}px`;
+    objectPool[i].style.top = `${objPosition.Y}px`;
+
+    gameState.prevIndex = i;
+
+    gameState.counter += 1;
+}
+
+function getPositionObject(objType, i) {
+
+    const prevObjPositionX = objectProperties[gameState.prevIndex].positionX;
+    const prevObjPositionY = objectProperties[gameState.prevIndex].positionY;
+
+    const objPosition = {}
+
+    if (gameState.counter === 0) {
+        objPosition.X = 167;
+        objPosition.Y = 750;
+
+        return objPosition
+    }
+
+    if (objType.canProgress) {
+        
+        const indention = (Math.random() * (165 - 100 + 1)) + 100;
+
+        objPosition.X = (Math.random() * (319 - 15 + 1)) + 15;
+
+        if (objectProperties[gameState.prevIndex].type === 'monster1') {
+            objPosition.Y = prevObjPositionY - indention + objectProperties[gameState.prevIndex].height/2;
+        }
+        else {
+            objPosition.Y = prevObjPositionY - indention;
+        }
+    }
+    else {
+        const ranges = [
+            {min: 15, max: prevObjPositionX - objType.width - 15},
+            {min: prevObjPositionX + 15 + objectProperties[gameState.prevIndex].width, max: gameConfig.containerWidth - 15 - objType.width}
+        ]
+
+        for (let i = 0; i < ranges.length; i++) {
+            ranges[i].validRange = ranges[i].min < ranges[i].max;
+        }
+
+        const validRanges = ranges.filter(range => range.validRange);
+        const selectedRange = validRanges[Math.floor(Math.random() * validRanges.length)];
+
+        if (validRanges.length === 0) {
+            return false
+        }
+
+        objPosition.X = Math.random() * (selectedRange.max - selectedRange.min + 1) + selectedRange.min;
+        objPosition.Y = prevObjPositionY
+    }
+
+    if (objType.name === 'monster1') {
+        objPosition.Y -= objType.height/2
+    }
+
+    return objPosition
+}
+
+function getRandomObject() {
+
+    if (gameState.counter < 3 || objectProperties[gameState.prevIndex].type === 'moving-platform' || !objectProperties[gameState.prevIndex].canProgress) {
+        return gameConfig.objectTypeList[0]
+    }
+
+    const random = Math.random();
+
+    let cumulative = 0;
+
+    for (const obj of gameConfig.objectTypeList) {
+        cumulative += obj.chance
+
+        if (random < cumulative) {
+            return obj
+        }
+    }
 }
 
 function updateMovingPlatform(i) {
-    if (platformCoords[i].x < 10 || platformCoords[i].x > gameConfig.containerWidth - gameConfig.platformWidth - 10) platformCoords[i].velocity = -platformCoords[i].velocity;
-    platformCoords[i].x += platformCoords[i].velocity;
-    platformPool[i].style.left = `${platformCoords[i].x}px`
+    if (objectProperties[i].positionX < 10 || objectProperties[i].positionX > gameConfig.containerWidth - objectProperties[i].width - 10) {
+        objectProperties[i].velocity = -objectProperties[i].velocity
+    }
+    objectProperties[i].positionX += objectProperties[i].velocity;
+    objectPool[i].style.left = `${objectProperties[i].positionX}px`
 }
 
-function resetPlatform(i) {
-    platformPool[i].className = '';
-    platformCoords[i] = 0
+function resetObject(i) {
+    objectPool[i].className = '';
+    objectProperties[i] = {}
 }
 
-function setPlatformType(i) {
-    platformCoords[i] = {x: 0, y: 0};
-    gameState.platformDiffPositionY = calculateDifficultyCurve(gameState.counter) * 100 + Math.random() * (40 - gameConfig.platformHeight) + gameConfig.platformHeight;
-    if (Math.random() < 0.07 && gameState.counter > 1.10) {
-        platformPool[i].classList.add("platform", "crashed");
-        gameState.platformDiffPositionY = Math.random() * (50 - gameConfig.platformHeight) + gameConfig.platformHeight;
-        platformCoords[i].crashed = true
-    }
-    else if (Math.random() < 0.07 && gameState.counter > 1.10) {
-        platformPool[i].classList.add("platform", "moveable");
-        if (gameState.previousPlatformIndex >= 0 && platformPool[gameState.previousPlatformIndex].classList.contains("crashed")) {
-            gameState.platformDiffPositionY = Math.max(gameState.platformDiffPositionY - 32, 32)
-        }
-        platformCoords[i].velocity = 1.5
-    }
-    else {
-        platformPool[i].classList.add("platform");
-        if (gameState.previousPlatformIndex >= 0 && platformPool[gameState.previousPlatformIndex].classList.contains("crashed")) {
-            gameState.platformDiffPositionY = Math.max(gameState.platformDiffPositionY - 32, 32)
-        }
-    }
-    if (gameState.counter === 1) {
-        platformCoords[i].x = 170;
-        platformCoords[i].y = 750
-    }
-    else {
-        platformCoords[i].x = Math.random() * (gameConfig.containerWidth - gameConfig.platformWidth - 12) + 10;
-        platformCoords[i].y = platformCoords[gameState.previousPlatformIndex].y - gameState.platformDiffPositionY
-    }
-
-    setPosition(platformPool[i], platformCoords[i].x, platformCoords[i].y);
-    gameState.counter = Math.min(gameState.counter + 0.01, 4);
-    gameState.previousPlatformIndex = i
+function scrollObjectDown(i) {
+    objectProperties[i].positionY += playerState.velocityY;
+    objectPool[i].style.top = `${objectProperties[i].positionY}px`
 }
 
-function setPosition(platform, positionX, positionY) {
-    platform.style.left = `${positionX}px`;
-    platform.style.top = `${positionY}px`
+function moveBackground() {
+    gameState.backgroundPosition += playerState.velocityY/3;
+    DOM.background.style.backgroundPositionY = `${gameState.backgroundPosition}px`
 }
 
 function calculateDifficultyCurve(x) {
     return (Math.pow(2, x) / 60) * 3.5 - 0.05
 }
 
-function fillPlatformPool() {
-    for (let i = 0; i < 30; i++) {
+function fillObjectPool() {
+    for (let i = 0; i < 20; i++) {
         const el = document.createElement('div');
         DOM.gameContainer.appendChild(el);
-        platformPool.push(el)
+        objectPool.push(el);
+        objectProperties[i] = {}
     }
 }
 
@@ -214,12 +314,18 @@ function resetGame() {
     playerState.score = 0;
     
     DOM.scoreLabel.textContent = 'score: 0';
-    gameState.gameOver = false;
+    gameState.over = false;
+    
+    if (document.querySelector('.angel')) {
+        document.querySelector('.angel').remove();
+    }
+    
     DOM.playerSprite.classList.remove('player__sprite--levitate', 'player__sprite--fall');
-    for (let i = 0; i < platformPool.length; i++) {
-        resetPlatform(i)
+    DOM.player.style.visibility = 'visible';
+    for (let i = 0; i < objectPool.length; i++) {
+        resetObject(i)
     };
-    gameState.counter = 1;
+    gameState.counter = 0;
 }
 
 function calcScore() {
@@ -296,13 +402,7 @@ const DOM = createDOM();
 
 eventsListener(DOM, scrollChangeUI, saveScore, resetGame, gameLoop);
 
-fillPlatformPool();
+fillObjectPool();
 gameLoop();
 
 DOM.uiContainer.style.top = '240px';
-
-// функція генератор об'єктів - 
-// з масиву вибирається тип об'єкту з якимось зазначеним шансом вибору
-// якщо об'єкт це плафторма на яку можна встати і піднятися на наступну платформу - ставимо її на рандомну висоту яка з часом збільшується
-// інакше об'єкт ставимо поряд з попередньою плафтормою на тому самому рівні y, запобігаємо перетинанні текстур об'єктів
-// завжди запобігаємо генерації підряд двох об'єктів які не є плафтормами на які можна встати

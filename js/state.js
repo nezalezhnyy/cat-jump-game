@@ -1,28 +1,27 @@
-export let playerState = {
+export const playerState = {
     velocityX: 0,
     velocityY: 5.2,
     isJumping: true,
     positionX: 185,
     positionY: 800,
-    width: 57,
-    height: 54,
+    width: 19 * 3,
+    height: 18 * 3,
     score: 0,
 };
 
 
-export let gameState = {
+export const gameState = {
     menu: true,
     over: false,
     pause: false,
 
-    platformDiffPositionY: 0,
-    previousPlatformIndex: 0,
+    prevIndex: 0,
 
     backgroundPosition: 0,
 
     isPlatformScroll: false,
 
-    counter: 1,
+    counter: 0,
 
     skinNumber: 0,
     animationID: null,
@@ -30,5 +29,5 @@ export let gameState = {
     keys: {},
 };
 
-export const platformPool = [];
-export const platformCoords = [];
+export const objectPool = [];
+export const objectProperties = [];
